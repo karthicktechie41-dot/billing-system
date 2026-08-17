@@ -1,0 +1,94 @@
+{% extends "billing/base.html" %}
+{% block title %}Billing Page{% endblock %}
+{% block content %}
+<h1>Billing Page</h1>
+
+<form method="post" action="{% url 'billing:generate_bill' %}">
+    {% csrf_token %}
+
+    <div class="field">
+        <label for="customer_email">Customer Email</label>
+        <input type="email" id="customer_email" name="customer_email" placeholder="Email ID"
+               value="{{ form.customer_email.value|default:'' }}" required>
+    </div>
+
+    <div class="section-title">Bill section</div>
+    <div id="bill-section">
+        {# One row is present by default; the user adds more via "Add New" #}
+        <div class="row bill-row">
+            <div>
+                <label>Product ID</label>
+                <input type="text" name="product_id" placeholder="Product ID">
+            </div>
+            <div>
+                <label>Quantity</label>
+                <input type="number" name="quantity" min="1" placeholder="Quantity">
+            </div>
+            <div style="flex: 0;">
+                <button type="button" class="btn-remove remove-row" style="visibility:hidden;">&times;</button>
+            </div>
+        </div>
+    </div>
+    <button type="button" id="add-new" class="btn btn-secondary">Add New</button>
+
+    <hr class="separator">
+
+    <div class="section-title">Denominations</div>
+    <p class="muted">Enter how many of each denomination are currently available in the shop till.</p>
+    {% for denom in denominations %}
+    <div class="row" style="max-width: 260px;">
+        <div style="flex: 0 0 60px;"><label>&nbsp;</label>{{ denom.value }}</div>
+        <div>
+            <input type="number" name="denom_{{ denom.value }}" min="0" placeholder="Count"
+                   value="{{ denom.count }}">
+        </div>
+    </div>
+    {% empty %}
+    <p class="muted">No denominations configured yet. Add some via the Admin panel.</p>
+    {% endfor %}
+
+    <hr class="separator">
+
+    <div class="field" style="max-width: 320px;">
+        <label for="cash_paid">Cash paid by customer</label>
+        <input type="number" step="0.01" min="0" id="cash_paid" name="cash_paid" placeholder="Amount"
+               value="{{ form.cash_paid.value|default:'' }}" required>
+    </div>
+
+    <div class="actions">
+        <a href="{% url 'billing:billing_form' %}" class="btn btn-secondary button-link">Cancel</a>
+        <button type="submit" class="btn btn-primary">Generate Bill</button>
+    </div>
+</form>
+
+<script>
+    document.getElementById('add-new').addEventListener('click', function () {
+        const billSection = document.getElementById('bill-section');
+        const row = document.createElement('div');
+        row.className = 'row bill-row';
+        row.innerHTML = `
+            <div>
+                <label>Product ID</label>
+                <input type="text" name="product_id" placeholder="Product ID">
+            </div>
+            <div>
+                <label>Quantity</label>
+                <input type="number" name="quantity" min="1" placeholder="Quantity">
+            </div>
+            <div style="flex: 0;">
+                <button type="button" class="btn-remove remove-row">&times;</button>
+            </div>
+        `;
+        billSection.appendChild(row);
+    });
+
+    document.getElementById('bill-section').addEventListener('click', function (event) {
+        if (event.target.classList.contains('remove-row')) {
+            const rows = document.querySelectorAll('.bill-row');
+            if (rows.length > 1) {
+                event.target.closest('.bill-row').remove();
+            }
+        }
+    });
+</script>
+{% endblock %}

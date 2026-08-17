@@ -1,0 +1,19 @@
+Thank you for your purchase!
+
+Invoice #{{ purchase.pk }}
+Date: {{ purchase.created_at }}
+
+Items:
+{% for item in items %}
+- {{ item.product_name_snapshot }} ({{ item.product_id_snapshot }}) x {{ item.quantity }} @ {{ item.unit_price }} = {{ item.total_price }} (incl. tax {{ item.tax_payable }})
+{% endfor %}
+
+Total price without tax: {{ purchase.total_price_without_tax }}
+Total tax payable: {{ purchase.total_tax_payable }}
+Net price: {{ purchase.net_price }}
+Amount payable (rounded down): {{ purchase.rounded_net_price }}
+
+Cash paid: {{ purchase.cash_paid }}
+Balance returned: {{ purchase.balance_amount }}
+
+We appreciate your business!

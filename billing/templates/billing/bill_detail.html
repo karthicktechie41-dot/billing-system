@@ -1,0 +1,102 @@
+{% extends "billing/base.html" %}
+{% block title %}Billing Page{% endblock %}
+{% block content %}
+<h1>Billing Page</h1>
+
+<div class="field">
+    <label>Customer Email</label>
+    <div>{{ purchase.customer_email }}</div>
+</div>
+
+<div class="section-title">Bill section</div>
+<table>
+    <thead>
+        <tr>
+            <th>Product ID</th>
+            <th>Unit Price</th>
+            <th>Quantity</th>
+            <th>Purchase Price</th>
+            <th>Tax % for item</th>
+            <th>Tax payable for item</th>
+            <th>Total price of the item</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in items %}
+        <tr>
+            <td>{{ item.product_id_snapshot }} &mdash; {{ item.product_name_snapshot }}</td>
+            <td>{{ item.unit_price }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>{{ item.purchase_price }}</td>
+            <td>{{ item.tax_percentage }}</td>
+            <td>{{ item.tax_payable }}</td>
+            <td>{{ item.total_price }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<div class="totals">
+    <table>
+        <tr>
+            <td class="label">Total price without tax:</td>
+            <td class="value">{{ purchase.total_price_without_tax }}</td>
+        </tr>
+        <tr>
+            <td class="label">Total tax payable:</td>
+            <td class="value">{{ purchase.total_tax_payable }}</td>
+        </tr>
+        <tr>
+            <td class="label">Net price of the purchased item:</td>
+            <td class="value">{{ purchase.net_price }}</td>
+        </tr>
+        <tr>
+            <td class="label">Rounded down value of the purchased items net price:</td>
+            <td class="value">{{ purchase.rounded_net_price }}</td>
+        </tr>
+        <tr>
+            <td class="label">Cash paid by customer:</td>
+            <td class="value">{{ purchase.cash_paid }}</td>
+        </tr>
+        <tr>
+            <td class="label">Balance payable to the customer:</td>
+            <td class="value">{{ purchase.balance_amount }}</td>
+        </tr>
+    </table>
+</div>
+
+<hr class="separator">
+
+<div class="section-title">Balance Denomination:</div>
+{% if breakdown %}
+<div class="totals">
+    <table>
+        {% for value, count in breakdown %}
+        <tr>
+            <td class="label">{{ value }}:</td>
+            <td class="value">{{ count }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+{% else %}
+<p class="muted">No change was due.</p>
+{% endif %}
+
+{% if purchase.undispensed_balance > 0 %}
+<p style="color:#b42318;">
+    Note: the shop's available denominations were not enough to make up the full balance.
+    ₹{{ purchase.undispensed_balance }} of the change could not be dispensed with the
+    denominations on hand.
+</p>
+{% endif %}
+
+<p class="muted">
+    Invoice email to {{ purchase.customer_email }}:
+    {% if purchase.email_sent %}sent.{% else %}sending in the background (or failed &mdash; see admin for details).{% endif %}
+</p>
+
+<div class="actions">
+    <a href="{% url 'billing:billing_form' %}" class="btn btn-secondary button-link">New Bill</a>
+</div>
+{% endblock %}

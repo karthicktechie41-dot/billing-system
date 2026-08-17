@@ -1,0 +1,44 @@
+{% extends "billing/base.html" %}
+{% block title %}Previous Purchases{% endblock %}
+{% block content %}
+<h1>Previous Purchases</h1>
+
+<form method="get" class="row" style="align-items: flex-end;">
+    <div>
+        <label for="customer_email">Customer Email</label>
+        <input type="email" id="customer_email" name="customer_email" placeholder="Email ID"
+               value="{{ form.customer_email.value|default:'' }}" required>
+    </div>
+    <div style="flex: 0;">
+        <button type="submit" class="btn btn-primary">Search</button>
+    </div>
+</form>
+
+{% if purchases is not None %}
+    {% if purchases %}
+    <div class="section-title">Purchases for {{ form.cleaned_data.customer_email }}</div>
+    <table>
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Items</th>
+                <th>Net Price</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for purchase in purchases %}
+            <tr>
+                <td>{{ purchase.created_at }}</td>
+                <td>{{ purchase.items.count }} item(s)</td>
+                <td>{{ purchase.rounded_net_price }}</td>
+                <td><a href="{% url 'billing:bill_detail' purchase.id %}">View items</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="muted">No purchases found for that email.</p>
+    {% endif %}
+{% endif %}
+{% endblock %}

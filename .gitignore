@@ -1,0 +1,10 @@
+my_world_billing/
+__pycache__/
+*.pyc
+db.sqlite3
+.env
+*.log
+.vscode/
+.idea/
+media/
+staticfiles/
